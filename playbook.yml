@@ -1,0 +1,54 @@
+---
+- name: Laboratorio de Ansible
+  hosts: docker
+  become: false
+
+  tasks:
+
+    - name: Obtener nombre del host
+      command: hostname
+      register: hostname_result
+
+    - name: Mostrar nombre del host
+      debug:
+        msg: "Servidor: {{ hostname_result.stdout }}"
+
+    - name: Obtener sistema operativo
+      command: cat /etc/os-release
+      register: os_result
+
+    - name: Mostrar sistema operativo
+      debug:
+        msg: "{{ os_result.stdout }}"
+
+    - name: Crear directorio principal
+      file:
+        path: /tmp/ansible-demo
+        state: directory
+
+    - name: Crear archivo info.txt
+      file:
+        path: /tmp/ansible-demo/info.txt
+        state: touch
+
+    - name: Escribir información en el archivo
+      copy:
+        dest: /tmp/ansible-demo/info.txt
+        content: |
+          Servidor: {{ hostname_result.stdout }}
+          Sistema Operativo:
+          {{ os_result.stdout }}
+
+    - name: Crear directorios
+      file:
+        path: "/tmp/ansible-demo/{{ item }}"
+        state: directory
+      loop:
+        - logs
+        - backup
+        - config
+
+    - name: Mostrar mensaje si es Ubuntu
+      debug:
+        msg: "Este servidor utiliza Ubuntu."
+      when: "'Ubuntu' in os_result.stdout"
